@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星辰沧澜｜星辰商城</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(ellipse at 30% 40%, #0a0f2a, #020617);
+            min-height: 100vh;
+            padding: 1.2rem;
+            color: #f0f3ff;
+        }
+
+        .star-sky {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .star {
+            position: absolute;
+            background-color: #fffbe6;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 3s infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.1; transform: scale(0.7);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            background: rgba(0,0,0,0.4);
+            padding: 10px 20px;
+            border-radius: 60px;
+            backdrop-filter: blur(10px);
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: #facc15;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        .header {
+            background: rgba(5,12,35,0.7);
+            backdrop-filter: blur(14px);
+            border-radius: 60px;
+            padding: 0.8rem 1.8rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #FFE6B0, #C084FC);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .user-info {
+            background: #01051cee;
+            padding: 0.4rem 1.2rem;
+            border-radius: 48px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .cart-btn {
+            background: #00000055;
+            padding: 0.5rem 1.2rem;
+            border-radius: 48px;
+            cursor: pointer;
+        }
+        button {
+            background: #7c3aed;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .product-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        .product-name { font-size: 1.4rem; font-weight: bold; margin-bottom: 8px; }
+        .price { color: #ff6b6b; font-size: 1.5rem; font-weight: bold; margin: 10px 0; }
+        .condition { font-size: 0.7rem; background: #00000066; display: inline-block; padding: 4px 12px; border-radius: 20px; }
+        .btn-group { display: flex; gap: 10px; margin-top: 12px; }
+        .btn-buy { background: linear-gradient(95deg, #6d28d9, #9b5de5); }
+        .btn-cart { background: #2a3a66; }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(0,0,0,0.4);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .admin-table th, .admin-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,215,0,0.2);
+        }
+        .admin-table th { background: rgba(250,204,21,0.2); }
+        input, select {
+            background: #0f172f;
+            border: 1px solid #facc15;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 20px;
+        }
+        .save-btn { background: #10b981; padding: 4px 12px; border-radius: 20px; }
+        .delete-btn { background: #dc2626; padding: 4px 12px; border-radius: 20px; }
+        .add-btn { background: #10b981; margin-bottom: 15px; padding: 8px 20px; border-radius: 30px; }
+        .stats { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+        .stat-card { background: rgba(0,0,0,0.4); padding: 15px 25px; border-radius: 20px; text-align: center; }
+        .stat-card h3 { color: #ffd700; font-size: 28px; }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal.open { visibility: visible; opacity: 1; }
+        .modal-content {
+            background: #1e1e3a;
+            padding: 30px;
+            border-radius: 20px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-content input, .modal-content select {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+        }
+        .rank-badge {
+            background: #facc1533;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        .required-rank {
+            color: #ffaa44;
+            font-size: 0.7rem;
+        }
+        .footer-link {
+            text-align: center;
+            margin-top: 40px;
+            padding: 15px 0 5px;
+            border-top: 1px solid rgba(255,215,0,0.2);
+            font-size: 0.85rem;
+            opacity: 0.8;
+            transition: 0.2s;
+        }
+        .footer-link a {
+            color: #ffd966;
+            text-decoration: none;
+            letter-spacing: 1px;
+            font-weight: 500;
+            background: rgba(0,0,0,0.3);
+            padding: 6px 16px;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+        .footer-link a:hover {
+            color: #ffb347;
+            text-shadow: 0 0 6px #ffb347;
+            background: rgba(0,0,0,0.5);
+        }
+
+        /* 购物车表格样式 */
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .cart-table th, .cart-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,215,0,0.2);
+        }
+        .cart-table th {
+            color: #ffd966;
+        }
+        .cart-total {
+            text-align: right;
+            font-size: 1.2rem;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #facc15;
+        }
+        .cart-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .delete-item-btn {
+            background: #dc2626;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+        }
+        .refresh-btn {
+            background: #3b82f6;
+            margin-left: 15px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+<div class="star-sky" id="starfield"></div>
+
+<div class="container">
+    <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab('frontend')">🏠 商城前台</button>
+        <button class="tab-btn" onclick="switchTab('admin')">🔐 管理后台</button>
+    </div>
+
+    <!-- 前台 -->
+    <div id="frontendTab" class="tab-content active">
+        <div class="header">
+            <div class="brand"><h1>✨星辰商城✨</h1><p>璀璨银河．星币礼遇</p></div>
+            <div class="user-info" id="userArea">
+                <span>未登录</span>
+                <select id="casteSelectForFrontend" style="display:none;"></select>
+                <button onclick="openLoginModal()">登录/注册</button>
+            </div>
+            <div class="cart-btn" onclick="showCartModal()">🛒 购物车 (<span id="cartCount">0</span>)</div>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+        <div style="margin-top: 20px; text-align: center; font-size: 12px; opacity: 0.7;">
+            ⭐星光不问赶路人,星辰商城祝您闪耀登顶⭐
+        </div>
+    </div>
+
+    <!-- 后台 -->
+    <div id="adminTab" class="tab-content">
+        <div class="header">
+            <div class="brand"><h1>🌟管理后台</h1><p>星辰商城管理中心</p></div>
+            <div class="user-info" id="adminUserArea">
+                <span>管理员</span>
+                <button onclick="logoutAdmin()">退出</button>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card"><h3 id="statSales">0</h3><p>总销售额(星币)</p></div>
+            <div class="stat-card"><h3 id="statOrders">0</h3><p>订单数</p></div>
+            <div class="stat-card"><h3 id="statUsers">0</h3><p>用户数</p></div>
+            <div class="stat-card"><h3 id="statProducts">0</h3><p>商品数</p></div>
+        </div>
+        
+        <button class="add-btn" onclick="showAddProductModal()">+ 添加商品</button>
+        
+        <h3>📦 商品管理</h3>
+        <table class="admin-table" id="productsTable">
+            <thead>
+                <tr><th>ID</th><th>名称</th><th>价格</th><th>购买条件文字</th><th>所需最低等级</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        
+        <h3 style="margin-top: 20px;">
+            👥 用户管理
+            <button class="refresh-btn" onclick="refreshUserList()">🔄 刷新用户列表</button>
+        </h3>
+        <table class="admin-table" id="usersTable">
+            <thead>
+                <tr><th>ID</th><th>用户名</th><th>当前等级</th><th>星币</th><th>操作</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        
+        <h3 style="margin-top: 20px;">📋 订单记录</h3>
+        <table class="admin-table" id="ordersTable">
+            <thead>
+                <tr><th>订单号</th><th>用户</th><th>商品</th><th>金额</th><th>时间</th><th>操作</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    
+    <div class="footer-link">
+        <a href="https://xingchen.shangcheng" target="_blank" rel="noopener noreferrer">✨ xingchen.shangcheng ✨</a>
+    </div>
+</div>
+
+<!-- 登录模态框 -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">登录星辰商城</h3>
+        <input type="text" id="loginUsername" placeholder="用户名">
+        <input type="password" id="loginPassword" placeholder="密码">
+        <select id="registerCaste" style="display:none;">
+            <option value="十二线">十二线 (默认)</option>
+        </select>
+        <button onclick="submitLogin()" style="width:100%;">确定</button>
+        <button onclick="closeLoginModal()" style="width:100%; margin-top:8px; background:#4b5563;">取消</button>
+        <p onclick="switchAuthMode()" style="cursor:pointer; margin-top:15px; text-align:center; color:#c084fc;">没有账号？立即注册</p>
+    </div>
+</div>
+
+<!-- 添加商品模态框 -->
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <h3>添加商品</h3>
+        <input type="text" id="newName" placeholder="商品名称">
+        <input type="number" id="newPrice" placeholder="价格(星币)">
+        <input type="text" id="newCondition" placeholder="购买条件文字">
+        <select id="newRequiredRank">
+            <option value="">不限等级</option>
+        </select>
+        <textarea id="newDesc" placeholder="商品描述" rows="2"></textarea>
+        <button onclick="addProduct()">添加</button>
+        <button onclick="closeAddModal()">取消</button>
+    </div>
+</div>
+
+<!-- 购物车模态框 -->
+<div id="cartModal" class="modal">
+    <div class="modal-content" style="max-width: 700px;">
+        <h3>🛒 我的购物车</h3>
+        <div id="cartItemsContainer"></div>
+        <div class="cart-actions">
+            <button onclick="closeCartModal()">关闭</button>
+            <button onclick="checkoutFromCart()" style="background:#f4a261;">去结算</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== 正确的等级顺序（数值越大等级越高）==========
+    const RANK_LIST = [
+        "国际巨星", "超一线", "一线", "二线", "三线", "四线", "五线", 
+        "六线", "七线", "八线", "九线", "十线", "十一线", "十二线", 
+        "十三线", "十四线", "十五线", "十六线", "十七线", "十八线"
+    ];
+    
+    const RANK_VALUE = {};
+    RANK_LIST.forEach((rank, index) => {
+        RANK_VALUE[rank] = RANK_LIST.length - index;
+    });
+    
+    function canPurchase(userRank, requiredRank) {
+        if (!requiredRank) return true;
+        const userValue = RANK_VALUE[userRank];
+        const requiredValue = RANK_VALUE[requiredRank];
+        if (userValue === undefined || requiredValue === undefined) return false;
+        return userValue >= requiredValue;
+    }
+    
+    function initRankSelects() {
+        const options = RANK_LIST.map(r => `<option value="${r}">${r}</option>`).join('');
+        const selectElements = document.querySelectorAll('.rank-select, #newRequiredRank, #registerCaste');
+        selectElements.forEach(sel => {
+            if (sel) {
+                let currentVal = sel.value;
+                sel.innerHTML = `<option value="">不限等级</option>` + options;
+                if (currentVal && RANK_LIST.includes(currentVal)) sel.value = currentVal;
+            }
+        });
+    }
+    
+    let PRODUCTS = JSON.parse(localStorage.getItem('star_products')) || [
+        { id: 0, name: "普通礼包", price: 5000, requiredRank: null, conditionText: "不限咖位", inStock: true, desc: "知名度+5W，粉丝数+5W，红热搜*1" },
+        { id: 1, name: "普通档", price: 10000, requiredRank: null, conditionText: "不限咖位", inStock: true, desc: "知名度+5W，粉丝数+5W，口碑+5，商业指数+5" },
+        { id: 2, name: "VIP档", price: 20000, requiredRank: null, conditionText: "不限咖位", inStock: true, desc: "知名度+5W，粉丝数+5W，时尚/演技/歌舞伎 客户可指定任一指数5，口碑+5，商业指数+5" },
+        { id: 3, name: "黄金VIP", price: 50000, requiredRank: null, conditionText: "不限咖位", inStock: true, desc: "知名度+10W，粉丝数+10W，时尚/演技/歌舞伎 客户可指定任一指数+10，口碑+10，商业指数+10" },
+        { id: 4, name: "铂金VIP", price: 80000, requiredRank: "八线", conditionText: "八线以上 (包含八线)", inStock: true, desc: "知名度+15W，粉丝数+15W，时尚/演技/歌舞伎 客户可指定任一指数+15，口碑+15，商业指数+15" },
+        { id: 5, name: "钻石至尊档", price: 150000, requiredRank: "五线", conditionText: "五线以上 (包含五线)", inStock: true, desc: "知名度+20W，粉丝数+20W，时尚/演技/歌舞伎 客户可指定任一指数+20，口碑+20，商业指数+20，红热搜*1" },
+        { id: 6, name: "顶配至尊档", price: 200000, requiredRank: "三线", conditionText: "三线以上 (包含三线)", inStock: true, desc: "知名度+5W，粉丝数+5W，时尚+5，演技+5，歌舞伎+5，口碑+20，商业指数+20，红热搜*1，专属通告*1" }
+    ];
+    
+    let USERS = JSON.parse(localStorage.getItem('star_users')) || {
+        "admin": { id: "admin", username: "管理员", password: "admin123", caste: "国际巨星", starCoin: 9999999, role: "admin" },
+        "user1": { id: "user1", username: "星尘旅人", password: "123456", caste: "十二线", starCoin: 500000, role: "user" },
+        "test1": { id: "test1", username: "测试巨星", password: "111111", caste: "国际巨星", starCoin: 1000000, role: "user" },
+        "test2": { id: "test2", username: "测试十八线", password: "222222", caste: "十八线", starCoin: 10000, role: "user" }
+    };
+    
+    let ORDERS = JSON.parse(localStorage.getItem('star_orders')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('current_user')) || null;
+    let isAdminMode = false;
+    let authMode = 'login';
+    
+    // 同步更新 USERS 和 currentUser
+    function syncUserBalance(userId, newBalance) {
+        if (USERS[userId]) {
+            USERS[userId].starCoin = newBalance;
+        }
+        if (currentUser && currentUser.id === userId) {
+            currentUser.starCoin = newBalance;
+        }
+        saveAll();
+    }
+    
+    function saveAll() {
+        localStorage.setItem('star_products', JSON.stringify(PRODUCTS));
+        localStorage.setItem('star_users', JSON.stringify(USERS));
+        localStorage.setItem('star_orders', JSON.stringify(ORDERS));
+        localStorage.setItem('current_user', JSON.stringify(currentUser));
+    }
+    
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    
+    function updateCartCount() {
+        let total = cart.reduce((s, i) => s + i.quantity, 0);
+        document.getElementById('cartCount').innerText = total;
+    }
+    
+    function getProductBonusValue(productId) {
+        const map = {2:5, 3:10, 4:15, 5:20};
+        return map[productId] || 0;
+    }
+    
+    function getOptionSelectHtml(productId) {
+        if (![2,3,4,5].includes(productId)) return '';
+        const bonus = getProductBonusValue(productId);
+        return `
+            <div style="margin: 8px 0;">
+                <label style="font-size:0.8rem;">🎭 指定提升：</label>
+                <select class="style-select" data-pid="${productId}" style="background:#0f172f; color:white; border:1px solid #facc15; border-radius:20px; padding:4px 8px;">
+                    <option value="时尚">时尚 +${bonus}</option>
+                    <option value="演技">演技 +${bonus}</option>
+                    <option value="歌舞伎">歌舞伎 +${bonus}</option>
+                </select>
+            </div>
+        `;
+    }
+    
+    function getSelectedOption(productId, cardElement) {
+        const select = cardElement.querySelector(`.style-select[data-pid="${productId}"]`);
+        return select ? select.value : null;
+    }
+    
+    function addToCartWithOption(product, option) {
+        if (!currentUser) { openLoginModal(); return false; }
+        let exist = cart.find(i => i.id === product.id && i.option === option);
+        if (exist) exist.quantity++;
+        else cart.push({ ...product, quantity: 1, option: option });
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+        alert(`${product.name}${option ? ' ('+option+')' : ''} 已加入购物车`);
+        return true;
+    }
+    
+    window.addToCart = function(product, btnElement) {
+        if (!currentUser) { openLoginModal(); return; }
+        const card = btnElement.closest('.product-card');
+        let option = null;
+        if ([2,3,4,5].includes(product.id)) {
+            option = getSelectedOption(product.id, card);
+        }
+        addToCartWithOption(product, option);
+    };
+    
+    function buyNowWithOption(id, option) {
+        if (!currentUser) { openLoginModal(); return; }
+        let p = PRODUCTS.find(x => x.id === id);
+        if (!canPurchase(currentUser.caste, p.requiredRank)) {
+            alert(`等级不足！需要 ${p.requiredRank} 以上，您的等级：${currentUser.caste}`);
+            return;
+        }
+        if (p.price > currentUser.starCoin) {
+            alert(`星币不足！需要 ${p.price} 星币`);
+            return;
+        }
+        // 扣减余额
+        const newBalance = currentUser.starCoin - p.price;
+        currentUser.starCoin = newBalance;
+        // 同步更新 USERS 中的余额
+        if (USERS[currentUser.id]) {
+            USERS[currentUser.id].starCoin = newBalance;
+        }
+        
+        const itemDisplay = option ? `${p.name} (${option})` : p.name;
+        ORDERS.unshift({
+            id: Date.now(),
+            username: currentUser.username,
+            userCaste: currentUser.caste,
+            items: itemDisplay,
+            totalCost: p.price,
+            status: '已完成',
+            createdAt: new Date().toLocaleString(),
+            option: option
+        });
+        saveAll();
+        updateUserDisplay();
+        alert(`✅ 购买成功！获得 ${itemDisplay}`);
+        if (isAdminMode) loadAdminData();
+        renderProducts();
+    }
+    
+    window.buyNow = function(id, btnElement) {
+        if (!currentUser) { openLoginModal(); return; }
+        let p = PRODUCTS.find(x => x.id === id);
+        if (!p) return;
+        let option = null;
+        if ([2,3,4,5].includes(id)) {
+            const card = btnElement.closest('.product-card');
+            option = getSelectedOption(id, card);
+            if (!option) {
+                alert('请先选择要提升的指数类型');
+                return;
+            }
+        }
+        buyNowWithOption(id, option);
+    };
+    
+    function checkout() {
+        if (!currentUser) { openLoginModal(); return; }
+        
+        let failedItems = [];
+        let total = 0;
+        let orderItemsDetail = [];
+        for (let item of cart) {
+            let prod = PRODUCTS.find(p => p.id === item.id);
+            if (!prod) continue;
+            if (!canPurchase(currentUser.caste, prod.requiredRank)) {
+                failedItems.push(`${prod.name} (需要${prod.requiredRank}以上)`);
+            }
+            total += prod.price * item.quantity;
+            const displayName = item.option ? `${prod.name} (${item.option})` : prod.name;
+            for(let i=0; i<item.quantity; i++) orderItemsDetail.push(displayName);
+        }
+        
+        if (failedItems.length > 0) {
+            alert(`❌ 等级不足，无法购买以下商品：\n${failedItems.join('\n')}\n\n您的当前等级：${currentUser.caste}`);
+            return;
+        }
+        
+        if (total > currentUser.starCoin) {
+            alert(`星币不足！需要 ${total} 星币，当前余额 ${currentUser.starCoin} 星币`);
+            return;
+        }
+        
+        // 扣减余额
+        const newBalance = currentUser.starCoin - total;
+        currentUser.starCoin = newBalance;
+        // 同步更新 USERS 中的余额
+        if (USERS[currentUser.id]) {
+            USERS[currentUser.id].starCoin = newBalance;
+        }
+        
+        ORDERS.unshift({
+            id: Date.now(),
+            username: currentUser.username,
+            userCaste: currentUser.caste,
+            items: orderItemsDetail.join(', '),
+            totalCost: total,
+            status: '已完成',
+            createdAt: new Date().toLocaleString()
+        });
+        cart = [];
+        localStorage.setItem('cart', JSON.stringify(cart));
+        saveAll();
+        updateCartCount();
+        updateUserDisplay();
+        alert(`✅ 购买成功！消费 ${total} 星币`);
+        if (isAdminMode) loadAdminData();
+        renderProducts();
+    }
+    
+    // ========== 购物车删除功能 ==========
+    function showCartModal() {
+        if (!currentUser) {
+            openLoginModal();
+            return;
+        }
+        if (cart.length === 0) {
+            alert('购物车是空的');
+            return;
+        }
+        renderCartModal();
+        document.getElementById('cartModal').classList.add('open');
+    }
+    
+    function closeCartModal() {
+        document.getElementById('cartModal').classList.remove('open');
+    }
+    
+    function renderCartModal() {
+        const container = document.getElementById('cartItemsContainer');
+        if (!container) return;
+        
+        if (cart.length === 0) {
+            container.innerHTML = '<p style="text-align:center;">购物车空空如也~</p>';
+            return;
+        }
+        
+        let html = '<table class="cart-table"><thead><tr><th>商品</th><th>款式</th><th>单价</th><th>数量</th><th>小计</th><th>操作</th></tr></thead><tbody>';
+        let total = 0;
+        cart.forEach((item, index) => {
+            const subtotal = item.price * item.quantity;
+            total += subtotal;
+            const optionText = item.option ? item.option : '—';
+            html += `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${optionText}</td>
+                    <td>${item.price.toLocaleString()}</td>
+                    <td>${item.quantity}</td>
+                    <td>${subtotal.toLocaleString()}</td>
+                    <td><button class="delete-item-btn" onclick="removeCartItem(${index})">删除</button></td>
+                </tr>
+            `;
+        });
+        html += '</tbody></table>';
+        html += `<div class="cart-total">总计：${total.toLocaleString()} 星币</div>`;
+        container.innerHTML = html;
+    }
+    
+    function removeCartItem(index) {
+        if (index >= 0 && index < cart.length) {
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            renderCartModal();
+            if (cart.length === 0) {
+                closeCartModal();
+                alert('购物车已清空');
+            }
+        }
+    }
+    
+    function checkoutFromCart() {
+        closeCartModal();
+        checkout();
+    }
+    
+    function renderProducts() {
+        let grid = document.getElementById('productGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        PRODUCTS.forEach(p => {
+            if (!p.inStock) return;
+            let rankText = p.requiredRank ? `🎯 所需等级：${p.requiredRank}以上` : `🎯 不限等级`;
+            let canBuy = currentUser ? canPurchase(currentUser.caste, p.requiredRank) : false;
+            let buyBtnHtml = currentUser 
+                ? `<button class="btn-buy" onclick="buyNow(${p.id}, this)">立即购买</button>`
+                : `<button class="btn-buy" onclick="openLoginModal()">登录购买</button>`;
+            
+            let card = document.createElement('div');
+            card.className = 'product-card';
+            let optionHtml = getOptionSelectHtml(p.id);
+            card.innerHTML = `
+                <div class="product-name">✨ ${p.name}</div>
+                <div class="product-desc" style="font-size:0.8rem; margin:8px 0;">${p.desc}</div>
+                <div class="price">${p.price.toLocaleString()} 星币</div>
+                <div class="condition">${p.conditionText}</div>
+                <div class="required-rank" style="margin:5px 0;">${rankText}</div>
+                ${optionHtml}
+                ${currentUser ? `<div style="font-size:0.7rem; margin-bottom:8px;">您的等级：${currentUser.caste} ${canBuy ? '✓ 可购买' : '✗ 等级不足'}</div>` : ''}
+                <div class="btn-group">
+                    ${buyBtnHtml}
+                    <button class="btn-cart" onclick="addToCart({id:${p.id}, name:'${p.name}', price:${p.price}}, this)">加入购物车</button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+    
+    function openLoginModal() { document.getElementById('loginModal').classList.add('open'); }
+    function closeLoginModal() { document.getElementById('loginModal').classList.remove('open'); }
+    
+    function switchAuthMode() {
+        authMode = authMode === 'login' ? 'register' : 'login';
+        let title = document.getElementById('modalTitle');
+        let pwdField = document.getElementById('loginPassword');
+        let rankSelect = document.getElementById('registerCaste');
+        if (authMode === 'register') {
+            title.innerText = '注册星辰账号';
+            if (rankSelect) {
+                rankSelect.style.display = 'block';
+                rankSelect.innerHTML = RANK_LIST.map(r => `<option value="${r}" ${r === '十八线' ? 'selected' : ''}>初始等级：${r}</option>`).join('');
+            }
+            pwdField.placeholder = '设置密码';
+        } else {
+            title.innerText = '登录星辰商城';
+            if (rankSelect) rankSelect.style.display = 'none';
+            pwdField.placeholder = '密码';
+        }
+    }
+    
+    function submitLogin() {
+        let username = document.getElementById('loginUsername').value;
+        let password = document.getElementById('loginPassword').value;
+        
+        if (authMode === 'login') {
+            let user = Object.values(USERS).find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                saveAll();
+                closeLoginModal();
+                updateUserDisplay();
+                renderProducts();
+                alert(`欢迎回来，${username}！当前等级：${user.caste}`);
+            } else {
+                alert('用户名或密码错误');
+            }
+        } else {
+            if (Object.values(USERS).some(u => u.username === username)) {
+                alert('用户名已存在');
+                return;
+            }
+            let selectedCaste = document.getElementById('registerCaste').value;
+            let newId = 'user_' + Date.now();
+            USERS[newId] = {
+                id: newId,
+                username: username,
+                password: password,
+                caste: selectedCaste || '十二线',
+                starCoin: 50000,
+                role: 'user'
+            };
+            currentUser = USERS[newId];
+            saveAll();
+            closeLoginModal();
+            updateUserDisplay();
+            renderProducts();
+            alert(`注册成功！欢迎 ${username}，初始等级：${currentUser.caste}`);
+        }
+        if (isAdminMode) loadAdminData();
+    }
+    
+    function logout() {
+        currentUser = null;
+        saveAll();
+        updateUserDisplay();
+        renderProducts();
+        alert('已退出登录');
+    }
+    
+    function logoutAdmin() {
+        isAdminMode = false;
+        document.getElementById('adminUserArea').innerHTML = '<span>管理员</span><button onclick="checkAdminLogin()">登录</button>';
+        alert('已退出后台');
+    }
+    
+    function checkAdminLogin() {
+        let pwd = prompt('请输入管理员密码：');
+        if (pwd === 'admin123') {
+            isAdminMode = true;
+            document.getElementById('adminUserArea').innerHTML = '<span>管理员</span><button onclick="logoutAdmin()">退出</button>';
+            loadAdminData();
+            alert('登录成功');
+            return true;
+        } else {
+            alert('密码错误');
+            isAdminMode = false;
+            return false;
+        }
+    }
+    
+    function updateUserDisplay() {
+        let area = document.getElementById('userArea');
+        if (currentUser) {
+            area.innerHTML = `
+                <span>✨ ${currentUser.username}</span>
+                <span class="rank-badge">🏆 ${currentUser.caste}</span>
+                <span>💰 ${currentUser.starCoin.toLocaleString()} 星币</span>
+                <button onclick="logout()">退出</button>
+                <button onclick="checkout()" style="background:#f4a261;">结算购物车</button>
+            `;
+        } else {
+            area.innerHTML = '<span>未登录</span><button onclick="openLoginModal()">登录/注册</button>';
+        }
+    }
+    
+    // ========== 删除订单（同步返还，使用最新余额） ==========
+    function deleteOrder(orderId) {
+        const orderIndex = ORDERS.findIndex(order => order.id === orderId);
+        if (orderIndex === -1) {
+            alert('订单不存在');
+            return;
+        }
+        const order = ORDERS[orderIndex];
+        
+        if (!confirm(`确定要删除订单 #${order.id} 吗？\n订单金额：${order.totalCost} 星币\n将返还给用户：${order.username}\n此操作不可恢复。`)) {
+            return;
+        }
+        
+        // 查找用户（精确匹配用户名）
+        let targetUserId = null;
+        for (let uid in USERS) {
+            if (USERS[uid].username === order.username) {
+                targetUserId = uid;
+                break;
+            }
+        }
+        
+        if (targetUserId) {
+            const oldBalance = USERS[targetUserId].starCoin;
+            const newBalance = oldBalance + order.totalCost;
+            USERS[targetUserId].starCoin = newBalance;
+            
+            // 如果当前登录的就是该用户，同步 currentUser
+            if (currentUser && currentUser.id === targetUserId) {
+                currentUser.starCoin = newBalance;
+                updateUserDisplay();
+                renderProducts();
+            }
+            
+            alert(`✅ 订单已删除。\n返还金额：${order.totalCost} 星币\n用户 “${order.username}” 的星币余额从 ${oldBalance} 变为 ${newBalance}`);
+        } else {
+            alert(`⚠️ 订单已删除，但未找到用户 “${order.username}”，无法返还星币。`);
+        }
+        
+        ORDERS.splice(orderIndex, 1);
+        saveAll();
+        loadAdminData();
+    }
+    
+    // ========== 删除会员账户 ==========
+    function deleteUser(userId) {
+        if (userId === 'admin') {
+            alert('管理员账户不能删除');
+            return;
+        }
+        const userToDelete = USERS[userId];
+        if (!userToDelete) return;
+        
+        if (confirm(`确定要删除会员“${userToDelete.username}”吗？\n删除后该账户所有数据将丢失，此操作不可恢复。`)) {
+            if (currentUser && currentUser.id === userId) {
+                logout();
+                alert('您当前登录的账户已被管理员删除，已自动登出。');
+            }
+            delete USERS[userId];
+            saveAll();
+            loadAdminData();
+            alert(`会员“${userToDelete.username}”已删除`);
+        }
+    }
+    
+    // ========== 刷新用户列表（新增功能） ==========
+    function refreshUserList() {
+        // 重新从 localStorage 加载最新数据（如果其他窗口有更新，这里会同步）
+        USERS = JSON.parse(localStorage.getItem('star_users')) || USERS;
+        // 刷新后台表格
+        loadAdminData();
+        alert('用户列表已刷新！');
+    }
+    
+    function loadAdminData() {
+        if (!isAdminMode) { 
+            let success = checkAdminLogin();
+            if (!success) return;
+        }
+        
+        let totalSales = ORDERS.reduce((s, o) => s + o.totalCost, 0);
+        document.getElementById('statSales').innerText = totalSales.toLocaleString();
+        document.getElementById('statOrders').innerText = ORDERS.length;
+        document.getElementById('statUsers').innerText = Object.keys(USERS).length;
+        document.getElementById('statProducts').innerText = PRODUCTS.length;
+        
+        let pTbody = document.querySelector('#productsTable tbody');
+        pTbody.innerHTML = '';
+        PRODUCTS.forEach(p => {
+            let row = pTbody.insertRow();
+            row.insertCell(0).innerText = p.id;
+            row.insertCell(1).innerHTML = `<input type="text" id="p_name_${p.id}" value="${p.name}" style="width:100px;">`;
+            row.insertCell(2).innerHTML = `<input type="number" id="p_price_${p.id}" value="${p.price}" style="width:80px;">`;
+            row.insertCell(3).innerHTML = `<input type="text" id="p_cond_${p.id}" value="${p.conditionText}" style="width:100px;">`;
+            row.insertCell(4).innerHTML = `<select id="p_rank_${p.id}" class="rank-select">${RANK_LIST.map(r => `<option value="${r}" ${p.requiredRank === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`;
+            row.insertCell(5).innerHTML = `<select id="p_stock_${p.id}"><option value="true" ${p.inStock ? 'selected' : ''}>在售</option><option value="false" ${!p.inStock ? 'selected' : ''}>下架</option></select>`;
+            row.insertCell(6).innerHTML = `<button onclick="saveProduct(${p.id})">保存</button><button onclick="deleteProduct(${p.id})" style="background:#dc2626;">删除</button>`;
+        });
+        
+        let uTbody = document.querySelector('#usersTable tbody');
+        uTbody.innerHTML = '';
+        Object.values(USERS).forEach(u => {
+            let row = uTbody.insertRow();
+            row.insertCell(0).innerText = u.id;
+            row.insertCell(1).innerText = u.username;
+            row.insertCell(2).innerHTML = `<select id="u_caste_${u.id}" class="rank-select">${RANK_LIST.map(r => `<option value="${r}" ${u.caste === r ? 'selected' : ''}>${r}</option>`).join('')}</select>`;
+            row.insertCell(3).innerHTML = `<input type="number" id="u_coin_${u.id}" value="${u.starCoin}" style="width:100px;">`;
+            let deleteBtn = (u.id !== 'admin') 
+                ? `<button onclick="deleteUser('${u.id}')" style="background:#dc2626; margin-left:8px;">删除会员</button>`
+                : `<span style="color:#aaa; margin-left:8px;">(不可删除)</span>`;
+            row.insertCell(4).innerHTML = `<button onclick="saveUser('${u.id}')">保存</button>${deleteBtn}`;
+        });
+        
+        let oTbody = document.querySelector('#ordersTable tbody');
+        oTbody.innerHTML = '';
+        ORDERS.slice().reverse().forEach(o => {
+            let row = oTbody.insertRow();
+            row.insertCell(0).innerText = o.id;
+            row.insertCell(1).innerText = `${o.username} (${o.userCaste || '?'})`;
+            row.insertCell(2).innerText = o.items;
+            row.insertCell(3).innerText = o.totalCost.toLocaleString();
+            row.insertCell(4).innerText = o.createdAt;
+            row.insertCell(5).innerHTML = `<button onclick="deleteOrder(${o.id})" style="background:#dc2626;">删除订单</button>`;
+        });
+    }
+    
+    function saveProduct(id) {
+        let p = PRODUCTS.find(x => x.id === id);
+        if (p) {
+            p.name = document.getElementById(`p_name_${id}`).value;
+            p.price = parseInt(document.getElementById(`p_price_${id}`).value);
+            p.conditionText = document.getElementById(`p_cond_${id}`).value;
+            p.requiredRank = document.getElementById(`p_rank_${id}`).value || null;
+            p.inStock = document.getElementById(`p_stock_${id}`).value === 'true';
+            saveAll();
+            loadAdminData();
+            renderProducts();
+            alert('保存成功');
+        }
+    }
+    
+    function deleteProduct(id) {
+        if (confirm('确定删除？')) {
+            PRODUCTS = PRODUCTS.filter(p => p.id !== id);
+            saveAll();
+            loadAdminData();
+            renderProducts();
+        }
+    }
+    
+    function showAddProductModal() { 
+        initRankSelects();
+        document.getElementById('addModal').classList.add('open'); 
+    }
+    function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+    
+    function addProduct() {
+        let newId = PRODUCTS.length > 0 ? Math.max(...PRODUCTS.map(p => p.id)) + 1 : 7;
+        PRODUCTS.push({
+            id: newId,
+            name: document.getElementById('newName').value || '新商品',
+            price: parseInt(document.getElementById('newPrice').value) || 0,
+            conditionText: document.getElementById('newCondition').value || '不限等级',
+            requiredRank: document.getElementById('newRequiredRank').value || null,
+            inStock: true,
+            desc: document.getElementById('newDesc').value || '星辰好物'
+        });
+        saveAll();
+        closeAddModal();
+        loadAdminData();
+        renderProducts();
+        alert('添加成功');
+    }
+    
+    // 后台修改用户星币（同步更新）
+    function saveUser(userId) {
+        let u = USERS[userId];
+        if (u) {
+            const newCaste = document.getElementById(`u_caste_${userId}`).value;
+            const newCoin = parseInt(document.getElementById(`u_coin_${userId}`).value);
+            u.caste = newCaste;
+            u.starCoin = newCoin;
+            saveAll();
+            loadAdminData();
+            if (currentUser && currentUser.id === userId) {
+                currentUser.caste = newCaste;
+                currentUser.starCoin = newCoin;
+                updateUserDisplay();
+                renderProducts();
+                alert(`✅ 用户信息已更新，您当前的星币为 ${newCoin} 星币`);
+            } else {
+                alert(`✅ 用户 ${u.username} 的星币已更新为 ${newCoin} 星币`);
+            }
+        }
+    }
+    
+    function generateStars() {
+        let starfield = document.getElementById('starfield');
+        for (let i = 0; i < 150; i++) {
+            let star = document.createElement('div');
+            star.classList.add('star');
+            star.style.width = (Math.random() * 3 + 1) + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDuration = Math.random() * 3 + 1 + 's';
+            star.style.animationDelay = Math.random() * 5 + 's';
+            starfield.appendChild(star);
+        }
+    }
+    
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        if (tab === 'frontend') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('frontendTab').classList.add('active');
+            renderProducts();
+            updateCartCount();
+            updateUserDisplay();
+        } 
+        else if (tab === 'admin') {
+            if (!isAdminMode) {
+                let success = checkAdminLogin();
+                if (!success) {
+                    document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                    document.getElementById('frontendTab').classList.add('active');
+                    return;
+                }
+            }
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('adminTab').classList.add('active');
+            loadAdminData();
+        }
+    }
+    
+    generateStars();
+    initRankSelects();
+    renderProducts();
+    updateCartCount();
+    updateUserDisplay();
+</script>
+</body>
+</html>
